@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/track")
-@CrossOrigin(origins = "*")
 public class TrackConvertController {
 
     private final TrackConvertService service;

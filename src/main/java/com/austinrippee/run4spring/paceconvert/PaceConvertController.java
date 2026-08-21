@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/pace")
-@CrossOrigin(origins = "*")
 public class PaceConvertController {
 
     private final PaceConvertService service;

@@ -96,6 +96,12 @@
     typeSelect.addEventListener('change', updateFieldVisibility);
     updateFieldVisibility();
 
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
     async function loadActivities() {
       const list = document.getElementById('activityList');
       try {
@@ -107,16 +113,16 @@
         }
         list.innerHTML = activities.map(a => {
           const meta = [];
-          if (a.duration)       meta.push(`Duration: ${a.duration}`);
-          if (a.distance)       meta.push(`Distance: ${a.distance} mi`);
-          if (a.avgPace)        meta.push(`Avg Pace: ${a.avgPace}/mi`);
-          if (a.avgHeartRate)   meta.push(`HR: ${a.avgHeartRate} avg`);
-          if (a.caloriesBurned) meta.push(`Calories: ${a.caloriesBurned}`);
+          if (a.duration)       meta.push(`Duration: ${escapeHtml(a.duration)}`);
+          if (a.distance)       meta.push(`Distance: ${escapeHtml(a.distance)} mi`);
+          if (a.avgPace)        meta.push(`Avg Pace: ${escapeHtml(a.avgPace)}/mi`);
+          if (a.avgHeartRate)   meta.push(`HR: ${escapeHtml(a.avgHeartRate)} avg`);
+          if (a.caloriesBurned) meta.push(`Calories: ${escapeHtml(a.caloriesBurned)}`);
           return `
             <div class="activity-item">
               <div class="activity-item-header">
-                <span class="activity-title">${a.title || '(untitled)'}</span>
-                <span class="activity-type">${a.type || ''}</span>
+                <span class="activity-title">${escapeHtml(a.title || '(untitled)')}</span>
+                <span class="activity-type">${escapeHtml(a.type || '')}</span>
               </div>
               <div class="activity-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>
             </div>`;

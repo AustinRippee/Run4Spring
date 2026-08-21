@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/training")
-@CrossOrigin(origins = "*")
 public class TrainingPacesController {
 
     private final TrainingPacesService service;
