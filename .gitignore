@@ -32,6 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 
+### macOS ###
+.DS_Store
+
 ### SQLite ###
 data/*.db-wal
 data/*.db-shm
