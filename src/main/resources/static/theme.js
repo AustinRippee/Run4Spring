@@ -34,4 +34,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     updateToggleButtons(document.documentElement.getAttribute('data-theme'));
   });
+
+  window.addEventListener('pageshow', function () {
+    var theme = getPreferredTheme();
+    applyTheme(theme);
+    updateToggleButtons(theme);
+  });
 })();
