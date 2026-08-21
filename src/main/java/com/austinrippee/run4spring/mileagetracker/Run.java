@@ -5,9 +5,9 @@ public class Run extends Activity {
     private final double distance;
     private final String avgPace;
 
-    public Run(double distance, String avgPace, String title, String duration,
+    public Run(long id, double distance, String avgPace, String title, String duration,
                int minHeartRate, int maxHeartRate, int avgHeartRate, int calories) {
-        super("run", title, minHeartRate, duration, maxHeartRate, avgHeartRate, calories);
+        super(id, "run", title, minHeartRate, duration, maxHeartRate, avgHeartRate, calories);
         this.distance = distance;
         this.avgPace = avgPace;
     }

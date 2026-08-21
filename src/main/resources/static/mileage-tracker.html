@@ -79,7 +79,16 @@
       <div class="error-msg" id="error"></div>
     </div>
 
-    <div id="activityList"></div>
+    <div class="card" id="summaryCard" style="display: none;">
+      <div class="card-title">Summary</div>
+      <div class="result-row">
+        <span class="result-label">Total Time</span>
+        <span class="result-value" id="totalTime"></span>
+      </div>
+      <div id="mileageBreakdown"></div>
+    </div>
+
+    <div id="activityList" class="activity-list"></div>
   </main>
 
   <script>
@@ -103,11 +112,57 @@
       }[ch]));
     }
 
+    const TYPE_LABELS = { run: 'Running', bike: 'Biking', swim: 'Swimming', walk: 'Walking', lifting: 'Lifting' };
+
+    function parseDurationToSeconds(duration) {
+      const parts = String(duration || '').split(':').map(Number);
+      if (!parts.length || parts.some(isNaN)) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return 0;
+    }
+
+    function formatSecondsAsDuration(totalSeconds) {
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = Math.round(totalSeconds % 60);
+      return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderSummary(activities) {
+      const summaryCard = document.getElementById('summaryCard');
+      if (!activities.length) {
+        summaryCard.style.display = 'none';
+        return;
+      }
+
+      const totalSeconds = activities.reduce((sum, a) => sum + parseDurationToSeconds(a.duration), 0);
+      document.getElementById('totalTime').textContent = formatSecondsAsDuration(totalSeconds);
+
+      const mileageByType = {};
+      activities.forEach(a => {
+        if (a.distance) mileageByType[a.type] = (mileageByType[a.type] || 0) + a.distance;
+      });
+
+      const breakdown = document.getElementById('mileageBreakdown');
+      const entries = Object.entries(mileageByType);
+      breakdown.innerHTML = entries.length
+        ? entries.map(([type, miles]) => `
+            <div class="result-row">
+              <span class="result-label">${escapeHtml(TYPE_LABELS[type] || type)} Mileage</span>
+              <span class="result-value">${miles.toFixed(2)} mi</span>
+            </div>`).join('')
+        : '';
+
+      summaryCard.style.display = '';
+    }
+
     async function loadActivities() {
       const list = document.getElementById('activityList');
       try {
         const res = await fetch('/api/activities');
         const activities = await res.json();
+        renderSummary(activities);
         if (!activities.length) {
           list.innerHTML = '<div class="empty-state">No activities logged yet. Add one above.</div>';
           return;
@@ -123,7 +178,10 @@
             <div class="activity-item">
               <div class="activity-item-header">
                 <span class="activity-title">${escapeHtml(a.title || '(untitled)')}</span>
-                <span class="activity-type">${escapeHtml(a.type || '')}</span>
+                <div class="activity-header-right">
+                  <span class="activity-type">${escapeHtml(a.type || '')}</span>
+                  <button type="button" class="btn btn-sm btn-danger" data-delete-id="${a.id}">Delete</button>
+                </div>
               </div>
               <div class="activity-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div>
             </div>`;
@@ -132,6 +190,25 @@
         list.innerHTML = '<div class="empty-state">Could not load activities.</div>';
       }
     }
+
+    document.getElementById('activityList').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-delete-id]');
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = 'Deleting...';
+      try {
+        const res = await fetch(`/api/activities/${btn.dataset.deleteId}`, { method: 'DELETE' });
+        if (res.ok) {
+          await loadActivities();
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Delete';
+        }
+      } catch {
+        btn.disabled = false;
+        btn.textContent = 'Delete';
+      }
+    });
 
     document.getElementById('form').addEventListener('submit', async e => {
       e.preventDefault();
