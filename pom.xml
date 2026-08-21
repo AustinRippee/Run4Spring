@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.austinrippee</groupId>
     <artifactId>Run4Spring</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.3</version>
     <name>Run4Spring</name>
     <description>Run4Spring</description>
     <url/>
