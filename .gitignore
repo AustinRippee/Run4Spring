@@ -35,6 +35,9 @@ build/
 ### macOS ###
 .DS_Store
 
+### MCP ###
+.mcp.json
+
 ### SQLite ###
 data/*.db-wal
 data/*.db-shm
